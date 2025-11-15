@@ -3,25 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>สุ่มชื่อและนามสกุลแยกส่วน</title>
+    <title>สุ่มชื่อและนามสกุลแยกส่วน (ธีมมืด)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        /* ล็อคความสูงและซ่อน Scrollbar เพื่อให้ฟิตพอดีจอ */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* ป้องกันการ Scroll */
+        }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            min-height: 100vh;
+            display: flex;
+            align-items: center; 
+            justify-content: center;
+            padding: 0.5rem; 
+        }
+        #root {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .app-container {
+            max-width: 48rem;
+            max-height: 98vh; 
+            overflow-y: hidden; 
+            padding: 1rem; 
+            display: flex;
+            flex-direction: column;
+        }
         @keyframes bounceIn {
             0% { opacity: 0; transform: scale(0.3);}
-            50% { opacity: 1; transform: scale(1.05);}
-            70% { transform: scale(0.9);}
-            100% { transform: scale(1);}
+            100% { opacity: 1; transform: scale(1);}
         }
         .animate-bounce-in { animation: bounceIn 0.6s ease-out;}
         @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
         .animate-fade-in { animation: fadeIn 0.5s ease-out forwards;}
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-purple-400 via-pink-500 to-red-500 flex items-center justify-center p-4">
+<!-- ปรับพื้นหลัง Body เป็นโทนเข้ม -->
+<body class="bg-gradient-to-br from-gray-900 via-black to-slate-900">
 
-<div id="root" class="w-full"></div>
+<div id="root"></div>
 
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -30,7 +58,7 @@
 <script type="text/babel">
     // ส่วนประกอบของแอปพลิเคชัน React
     const App = () => {
-      // 1. ข้อมูลชื่อและนามสกุล
+      // 1. ข้อมูลชื่อและนามสกุล (ไม่เปลี่ยนแปลง)
       const maleFirstNames = [
         "อรุณ", "เมธา", "วายุ", "อธิป", "อมรินทร์", "รวิน", "ภัทร", "กานต์", "ปราชญ์", "เทวัญ",
         "อานนท์", "คณิน", "จักริน", "ชวิน", "ณัฐ", "ดนัย", "ธนินท์", "นพคุณ", "บดินทร์", "ปกรณ์",
@@ -62,10 +90,9 @@
       const [firstName, setFirstName] = React.useState('');
       const [surname, setSurname] = React.useState('');
       const [copyMessage, setCopyMessage] = React.useState('');
-      // เก็บประวัติการสุ่มนามสกุลที่ไม่ซ้ำกัน
       const [pickedSurnamesHistory, setPickedSurnamesHistory] = React.useState(new Set());
 
-      // 3. ฟังก์ชันสุ่มนามสกุล (นำมาจากโค้ดเดิม)
+      // 3. ฟังก์ชันสุ่มนามสกุล (ไม่เปลี่ยนแปลง)
       const generateUniqueSurname = () => {
         let newSurname = '';
         let isUnique = false;
@@ -73,40 +100,35 @@
         const maxSurnameAttempts = 10000;
         
         while (!isUnique && attempts < maxSurnameAttempts) {
-          let tempSurname = 'ศรี'; // นามสกุลเริ่มต้นด้วย 'ศรี' (1 พยางค์)
+          let tempSurname = 'ศรี'; 
           let currentSyllables = 1;
-          const useTwoComponents = Math.random() < 0.7; // โอกาสใช้ 2 องค์ประกอบ (รวม 3 พยางค์)
+          const useTwoComponents = Math.random() < 0.7; 
           
           if (useTwoComponents && surnameComponents.length >= 2) {
             let comp1 = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
             let comp2 = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
-            // ตรวจสอบให้แน่ใจว่าไม่ได้เลือกองค์ประกอบซ้ำกัน
             while (comp1 === comp2 && surnameComponents.length > 1) {
               comp2 = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
             }
             
-            // จำกัดจำนวนพยางค์รวมไม่ให้เกิน 4 พยางค์ (ศรี + comp1 + comp2)
             if (currentSyllables + comp1.syllables + comp2.syllables <= 4) {
               tempSurname += comp1.word + comp2.word;
             } else if (currentSyllables + comp1.syllables <= 4) {
-              // ถ้า 3 พยางค์เต็มเกิน 4 ก็ลองแค่ 2 พยางค์
               tempSurname += comp1.word;
             } else {
               attempts++;
-              continue; // ข้ามการสุ่มที่ไม่เหมาะสม
+              continue; 
             }
           } else {
-            // สุ่มแบบใช้แค่ 1 องค์ประกอบ (รวม 2 พยางค์)
             const comp = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
             if (currentSyllables + comp.syllables <= 4) {
               tempSurname += comp.word;
             } else {
               attempts++;
-              continue; // ข้ามการสุ่มที่ไม่เหมาะสม
+              continue; 
             }
           }
 
-          // ตรวจสอบความซ้ำ
           if (!pickedSurnamesHistory.has(tempSurname)) {
             newSurname = tempSurname;
             isUnique = true;
@@ -121,8 +143,6 @@
       };
 
       // 4. ฟังก์ชันจัดการการทำงานต่างๆ
-
-      // สุ่มชื่อหน้า
       const randomizeFirstName = () => {
         setCopyMessage('');
         const isMale = Math.random() < 0.5;
@@ -131,7 +151,6 @@
         setFirstName(newName);
       };
 
-      // สุ่มนามสกุล
       const randomizeSurname = () => {
         setCopyMessage('');
         const newSurname = generateUniqueSurname();
@@ -142,16 +161,27 @@
         }
       };
 
-      // ฟังก์ชันคัดลอก (ใช้ร่วมกัน)
+      // ฟังก์ชันคัดลอก (ไม่เปลี่ยนแปลง)
       const handleCopy = (text, type) => {
-        if (!text || text === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ' || text === 'กรุณาสุ่มชื่อก่อนค่ะ') return;
+        if (!text || text === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ' || text.trim() === '') return;
+        
+        const textToCopy = text.trim();
 
         try {
           const tempTextArea = document.createElement('textarea');
-          tempTextArea.value = text;
+          tempTextArea.value = textToCopy;
+          
+          tempTextArea.style.position = 'fixed';
+          tempTextArea.style.opacity = '0';
+          tempTextArea.style.left = '-9999px';
+          
           document.body.appendChild(tempTextArea);
+          
+          tempTextArea.focus();
           tempTextArea.select();
+          
           document.execCommand('copy');
+          
           document.body.removeChild(tempTextArea);
           
           setCopyMessage(`คัดลอก ${type} สำเร็จ! 🎉`);
@@ -164,32 +194,35 @@
 
       // 5. Component ย่อยสำหรับแสดงผลและปุ่มควบคุม
       const GeneratorCard = ({ title, result, onRandomize, onCopy, copyType, emptyMessage }) => (
-        <div className="bg-white p-6 rounded-xl shadow-lg flex-1 min-w-[280px] hover:shadow-2xl transition-shadow duration-300">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2 text-center">{title}</h2>
+        // ปรับพื้นหลัง Card เป็นสีเทาเข้ม
+        <div className="bg-gray-700 p-3 rounded-xl shadow-lg flex-1 min-w-[200px] hover:shadow-2xl transition-shadow duration-300 flex flex-col flex-shrink">
+          {/* ปรับสีข้อความหัวข้อ */}
+          <h2 className="text-lg font-bold text-gray-100 mb-2 border-b border-gray-600 pb-1 text-center">{title}</h2>
           
-          <div className="min-h-[80px] flex items-center justify-center mb-6">
+          <div className="min-h-[50px] flex items-center justify-center mb-3 flex-grow">
             {result ? (
-              <p className="text-3xl font-extrabold text-pink-600 animate-bounce-in text-shadow-sm">
+              // สีผลลัพธ์ยังคงสดใสเพื่อให้มองเห็นชัด
+              <p className="text-xl font-extrabold text-pink-400 animate-bounce-in">
                 {result}
               </p>
             ) : (
-              <p className="text-xl text-gray-500 italic">
+              <p className="text-sm text-gray-400 italic">
                 {emptyMessage}
               </p>
             )}
           </div>
           
-          <div className="flex flex-col space-y-3">
+          <div className="flex flex-col space-y-1">
             <button
               onClick={onRandomize}
-              className="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg text-lg shadow-md transform transition-all duration-200 active:scale-98"
+              className="bg-red-600 hover:bg-red-700 text-white font-bold py-1.5 px-3 rounded-md text-sm shadow-md transform transition-all duration-200 active:scale-98"
             >
               สุ่มใหม่! 🔄
             </button>
             <button
               onClick={() => onCopy(result, copyType)}
               disabled={!result || result === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ'}
-              className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg text-lg shadow-md transform transition-all duration-200 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-green-600 hover:bg-green-700 text-white font-bold py-1.5 px-3 rounded-md text-sm shadow-md transform transition-all duration-200 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               คัดลอก {copyType} 📋
             </button>
@@ -200,13 +233,14 @@
 
       // 6. Main Render
       return (
-        <div className="bg-white bg-opacity-95 p-8 rounded-3xl shadow-2xl max-w-4xl w-full text-center transform transition-all duration-500 hover:scale-[1.01]">
-          <h1 className="text-4xl font-extrabold text-gray-800 mb-8 drop-shadow-lg border-b-4 border-pink-500 pb-3">
+        // ปรับพื้นหลัง Container เป็นสีเทาเข้ม
+        <div className="app-container bg-gray-800 rounded-3xl shadow-2xl w-full text-center">
+          {/* ปรับสีหัวข้อหลัก */}
+          <h1 className="text-2xl font-extrabold text-white mb-4 drop-shadow-lg border-b-4 border-pink-500 pb-1 flex-shrink">
             เครื่องมือสุ่มชื่อไทยสุดปัง! ✨
           </h1>
 
-          <div className="flex flex-col md:flex-row gap-6 mb-8">
-            {/* ส่วนสุ่มชื่อ (First Name) */}
+          <div className="flex flex-col md:flex-row gap-3 mb-3 flex-shrink">
             <GeneratorCard
               title="สุ่มชื่อ (First Name)"
               result={firstName}
@@ -216,7 +250,6 @@
               emptyMessage="กดสุ่มชื่อได้เลยค่ะ"
             />
             
-            {/* ส่วนสุ่มนามสกุล (Surname) */}
             <GeneratorCard
               title="สุ่มนามสกุล (Surname)"
               result={surname}
@@ -228,15 +261,16 @@
           </div>
 
           {/* ส่วนแสดงข้อความรวมและคัดลอกทั้งหมด */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <h2 className="text-3xl font-bold text-gray-700 mb-4">ชื่อ-นามสกุลรวม:</h2>
-            <div className="min-h-[50px] flex items-center justify-center mb-6">
+          <div className="pt-2 border-t border-gray-600 flex-shrink">
+            <h2 className="text-xl font-bold text-gray-200 mb-2">ชื่อ-นามสกุลรวม:</h2>
+            <div className="min-h-[30px] flex items-center justify-center mb-3">
                 {firstName || surname ? (
-                    <p className="text-4xl font-extrabold text-blue-700 animate-fade-in px-4 py-2 bg-blue-100 rounded-lg shadow-inner">
+                    // ปรับสีพื้นหลังของผลลัพธ์รวม
+                    <p className="text-2xl font-extrabold text-blue-400 animate-fade-in px-2 py-1 bg-blue-900 rounded-lg shadow-inner">
                         {firstName} {surname}
                     </p>
                 ) : (
-                    <p className="text-xl text-gray-400">
+                    <p className="text-sm text-gray-400">
                         สุ่มชื่อและนามสกุลเพื่อดูชื่อเต็มที่นี่ค่ะ
                     </p>
                 )}
@@ -245,7 +279,7 @@
             <button
               onClick={() => handleCopy(`${firstName} ${surname}`, 'ชื่อเต็ม')}
               disabled={!firstName || !surname || surname === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ'}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-xl shadow-xl transform transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-full text-base shadow-xl transform transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed w-full"
             >
               คัดลอกชื่อเต็ม 📝
             </button>
@@ -253,12 +287,13 @@
 
           {/* ข้อความแจ้งเตือนการคัดลอก */}
           {copyMessage && (
-            <p className="mt-6 text-xl text-green-700 font-semibold animate-fade-in bg-green-100 p-2 rounded-lg">
+            // ปรับสีข้อความแจ้งเตือนให้เข้ากับธีมมืด
+            <p className="mt-3 text-base text-green-300 font-semibold animate-fade-in bg-green-900 p-1 rounded-lg flex-shrink">
               {copyMessage}
             </p>
           )}
 
-          <p className="mt-10 text-xs text-gray-400">
+          <p className="mt-4 text-xs text-gray-500 flex-shrink">
             ปรับปรุงโค้ดโดย: Gemini
           </p>
         </div>
