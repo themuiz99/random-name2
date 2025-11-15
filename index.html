@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สุ่มชื่อและนามสกุลแยกส่วน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3);}
+            50% { opacity: 1; transform: scale(1.05);}
+            70% { transform: scale(0.9);}
+            100% { transform: scale(1);}
+        }
+        .animate-bounce-in { animation: bounceIn 0.6s ease-out;}
+        @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards;}
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-400 via-pink-500 to-red-500 flex items-center justify-center p-4">
+
+<div id="root" class="w-full"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+    // ส่วนประกอบของแอปพลิเคชัน React
+    const App = () => {
+      // 1. ข้อมูลชื่อและนามสกุล
+      const maleFirstNames = [
+        "อรุณ", "เมธา", "วายุ", "อธิป", "อมรินทร์", "รวิน", "ภัทร", "กานต์", "ปราชญ์", "เทวัญ",
+        "อานนท์", "คณิน", "จักริน", "ชวิน", "ณัฐ", "ดนัย", "ธนินท์", "นพคุณ", "บดินทร์", "ปกรณ์",
+        "พงศ์", "ภูริ", "มงคล", "รุ่งโรจน์", "วรุตม์", "ศุภชัย", "สิริชัย", "สุภัทร", "อภิวัฒน์", "เอกชัย"
+      ];
+      const femaleFirstNames = [
+        "วิภา", "นภา", "ธารา", "จันทรา", "ดาริน", "อัญชลี", "สิริ", "ปราณี", "พิมล", "กัญญา",
+        "กานดา", "จารุ", "ชลิตา", "ณัฐชา", "ดวงพร", "ธิดา", "นฤมล", "บุษบา", "ปภาดา", "พรพิมล",
+        "พัชรี", "มณีรัตน์", "รุ่งนภา", "วรัญญา", "ศศิธร", "สุภาภรณ์", "อารยา", "อุษา", "ปาริฉัตร", "ลลิตา"
+      ];
+      const surnameComponents = [
+        { word: "สุข", syllables: 1 }, { word: "แสง", syllables: 1 }, { word: "ทอง", syllables: 1 }, { word: "ดี", syllables: 1 }, { word: "ชัย", syllables: 1 },
+        { word: "พร", syllables: 1 }, { word: "บุญ", syllables: 1 }, { word: "มงคล", syllables: 2 }, { word: "เลิศ", syllables: 1 }, { word: "งาม", syllables: 1 },
+        { word: "ฤทธิ์", syllables: 1 }, { word: "เดช", syllables: 1 }, { word: "ยศ", syllables: 1 }, { word: "ศักดิ์", syllables: 1 }, { word: "เกียรติ", syllables: 2 },
+        { word: "ภักดี", syllables: 2 }, { word: "อุดม", syllables: 2 }, { word: "วัฒน์", syllables: 2 }, { word: "พงษ์", syllables: 1 }, { word: "พัฒน์", syllables: 1 },
+        { word: "สิน", syllables: 1 }, { word: "ทรัพย์", syllables: 1 }, { word: "ทิพย์", syllables: 1 }, { word: "รัตน์", syllables: 1 }, { word: "มา", syllables: 1 },
+        { word: "อินทร์", syllables: 1 }, { word: "จันทร์", syllables: 1 }, { word: "สุวรรณ", syllables: 2 }, { word: "วิวัฒน์", syllables: 2 }, { word: "อมร", syllables: 2 },
+        { word: "ไพศาล", syllables: 2 }, { word: "อนันต์", syllables: 2 }, { word: "ประเสริฐ", syllables: 2 }, { word: "มณี", syllables: 1 }, { word: "พิทักษ์", syllables: 2 },
+        { word: "เรือง", syllables: 1 }, { word: "เจริญ", syllables: 2 }, { word: "วงษ์", syllables: 1 }, { word: "ธนา", syllables: 2 }, { word: "พิพัฒน์", syllables: 2 },
+        { word: "สิริ", syllables: 2 }, { word: "สุทธิ", syllables: 2 }, { word: "ปรีชา", syllables: 2 }, { word: "วร", syllables: 1 }, { word: "โชค", syllables: 1 },
+        { word: "ลาภ", syllables: 1 }, { word: "มิตร", syllables: 1 }, { word: "ไมตรี", syllables: 2 }, { word: "วิมล", syllables: 2 }, { word: "พิสุทธิ์", syllables: 2 },
+        { word: "เพชร", syllables: 1 }, { word: "พล", syllables: 1 }, { word: "เดชะ", syllables: 2 }, { word: "ยุทธ", syllables: 1 }, { word: "กุล", syllables: 1 },
+        { word: "วงศ์", syllables: 1 }, { word: "พานิช", syllables: 2 }, { word: "รุ่ง", syllables: 1 }, { word: "อรุณ", syllables: 2 }, { word: "รักษ์", syllables: 1 },
+        { word: "วิไล", syllables: 2 }, { word: "อารีย์", syllables: 2 }, { word: "เมธา", syllables: 2 }, { word: "ประภา", syllables: 2 }, { word: "พิทยา", syllables: 2 },
+        { word: "วรินทร์", syllables: 2 }, { word: "ศิริ", syllables: 2 }, { word: "สมบัติ", syllables: 2 }, { word: "อุดม", syllables: 2 }, { word: "อภิ", syllables: 2 }
+      ];
+
+      // 2. State
+      const [firstName, setFirstName] = React.useState('');
+      const [surname, setSurname] = React.useState('');
+      const [copyMessage, setCopyMessage] = React.useState('');
+      // เก็บประวัติการสุ่มนามสกุลที่ไม่ซ้ำกัน
+      const [pickedSurnamesHistory, setPickedSurnamesHistory] = React.useState(new Set());
+
+      // 3. ฟังก์ชันสุ่มนามสกุล (นำมาจากโค้ดเดิม)
+      const generateUniqueSurname = () => {
+        let newSurname = '';
+        let isUnique = false;
+        let attempts = 0;
+        const maxSurnameAttempts = 10000;
+        
+        while (!isUnique && attempts < maxSurnameAttempts) {
+          let tempSurname = 'ศรี'; // นามสกุลเริ่มต้นด้วย 'ศรี' (1 พยางค์)
+          let currentSyllables = 1;
+          const useTwoComponents = Math.random() < 0.7; // โอกาสใช้ 2 องค์ประกอบ (รวม 3 พยางค์)
+          
+          if (useTwoComponents && surnameComponents.length >= 2) {
+            let comp1 = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
+            let comp2 = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
+            // ตรวจสอบให้แน่ใจว่าไม่ได้เลือกองค์ประกอบซ้ำกัน
+            while (comp1 === comp2 && surnameComponents.length > 1) {
+              comp2 = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
+            }
+            
+            // จำกัดจำนวนพยางค์รวมไม่ให้เกิน 4 พยางค์ (ศรี + comp1 + comp2)
+            if (currentSyllables + comp1.syllables + comp2.syllables <= 4) {
+              tempSurname += comp1.word + comp2.word;
+            } else if (currentSyllables + comp1.syllables <= 4) {
+              // ถ้า 3 พยางค์เต็มเกิน 4 ก็ลองแค่ 2 พยางค์
+              tempSurname += comp1.word;
+            } else {
+              attempts++;
+              continue; // ข้ามการสุ่มที่ไม่เหมาะสม
+            }
+          } else {
+            // สุ่มแบบใช้แค่ 1 องค์ประกอบ (รวม 2 พยางค์)
+            const comp = surnameComponents[Math.floor(Math.random() * surnameComponents.length)];
+            if (currentSyllables + comp.syllables <= 4) {
+              tempSurname += comp.word;
+            } else {
+              attempts++;
+              continue; // ข้ามการสุ่มที่ไม่เหมาะสม
+            }
+          }
+
+          // ตรวจสอบความซ้ำ
+          if (!pickedSurnamesHistory.has(tempSurname)) {
+            newSurname = tempSurname;
+            isUnique = true;
+          }
+          attempts++;
+        }
+
+        if (!isUnique) {
+          return "นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ";
+        }
+        return newSurname;
+      };
+
+      // 4. ฟังก์ชันจัดการการทำงานต่างๆ
+
+      // สุ่มชื่อหน้า
+      const randomizeFirstName = () => {
+        setCopyMessage('');
+        const isMale = Math.random() < 0.5;
+        const firstNameList = isMale ? maleFirstNames : femaleFirstNames;
+        const newName = firstNameList[Math.floor(Math.random() * firstNameList.length)];
+        setFirstName(newName);
+      };
+
+      // สุ่มนามสกุล
+      const randomizeSurname = () => {
+        setCopyMessage('');
+        const newSurname = generateUniqueSurname();
+        setSurname(newSurname);
+
+        if (newSurname !== "นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ") {
+            setPickedSurnamesHistory(prev => new Set(prev).add(newSurname));
+        }
+      };
+
+      // ฟังก์ชันคัดลอก (ใช้ร่วมกัน)
+      const handleCopy = (text, type) => {
+        if (!text || text === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ' || text === 'กรุณาสุ่มชื่อก่อนค่ะ') return;
+
+        try {
+          const tempTextArea = document.createElement('textarea');
+          tempTextArea.value = text;
+          document.body.appendChild(tempTextArea);
+          tempTextArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempTextArea);
+          
+          setCopyMessage(`คัดลอก ${type} สำเร็จ! 🎉`);
+          setTimeout(() => setCopyMessage(''), 2000);
+        } catch (err) {
+          console.error('Failed to copy text: ', err);
+          setCopyMessage('คัดลอกไม่สำเร็จ 😥');
+        }
+      };
+
+      // 5. Component ย่อยสำหรับแสดงผลและปุ่มควบคุม
+      const GeneratorCard = ({ title, result, onRandomize, onCopy, copyType, emptyMessage }) => (
+        <div className="bg-white p-6 rounded-xl shadow-lg flex-1 min-w-[280px] hover:shadow-2xl transition-shadow duration-300">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2 text-center">{title}</h2>
+          
+          <div className="min-h-[80px] flex items-center justify-center mb-6">
+            {result ? (
+              <p className="text-3xl font-extrabold text-pink-600 animate-bounce-in text-shadow-sm">
+                {result}
+              </p>
+            ) : (
+              <p className="text-xl text-gray-500 italic">
+                {emptyMessage}
+              </p>
+            )}
+          </div>
+          
+          <div className="flex flex-col space-y-3">
+            <button
+              onClick={onRandomize}
+              className="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg text-lg shadow-md transform transition-all duration-200 active:scale-98"
+            >
+              สุ่มใหม่! 🔄
+            </button>
+            <button
+              onClick={() => onCopy(result, copyType)}
+              disabled={!result || result === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ'}
+              className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg text-lg shadow-md transform transition-all duration-200 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              คัดลอก {copyType} 📋
+            </button>
+          </div>
+        </div>
+      );
+
+
+      // 6. Main Render
+      return (
+        <div className="bg-white bg-opacity-95 p-8 rounded-3xl shadow-2xl max-w-4xl w-full text-center transform transition-all duration-500 hover:scale-[1.01]">
+          <h1 className="text-4xl font-extrabold text-gray-800 mb-8 drop-shadow-lg border-b-4 border-pink-500 pb-3">
+            เครื่องมือสุ่มชื่อไทยสุดปัง! ✨
+          </h1>
+
+          <div className="flex flex-col md:flex-row gap-6 mb-8">
+            {/* ส่วนสุ่มชื่อ (First Name) */}
+            <GeneratorCard
+              title="สุ่มชื่อ (First Name)"
+              result={firstName}
+              onRandomize={randomizeFirstName}
+              onCopy={handleCopy}
+              copyType="ชื่อ"
+              emptyMessage="กดสุ่มชื่อได้เลยค่ะ"
+            />
+            
+            {/* ส่วนสุ่มนามสกุล (Surname) */}
+            <GeneratorCard
+              title="สุ่มนามสกุล (Surname)"
+              result={surname}
+              onRandomize={randomizeSurname}
+              onCopy={handleCopy}
+              copyType="นามสกุล"
+              emptyMessage="กดสุ่มนามสกุลได้เลยค่ะ"
+            />
+          </div>
+
+          {/* ส่วนแสดงข้อความรวมและคัดลอกทั้งหมด */}
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <h2 className="text-3xl font-bold text-gray-700 mb-4">ชื่อ-นามสกุลรวม:</h2>
+            <div className="min-h-[50px] flex items-center justify-center mb-6">
+                {firstName || surname ? (
+                    <p className="text-4xl font-extrabold text-blue-700 animate-fade-in px-4 py-2 bg-blue-100 rounded-lg shadow-inner">
+                        {firstName} {surname}
+                    </p>
+                ) : (
+                    <p className="text-xl text-gray-400">
+                        สุ่มชื่อและนามสกุลเพื่อดูชื่อเต็มที่นี่ค่ะ
+                    </p>
+                )}
+            </div>
+            
+            <button
+              onClick={() => handleCopy(`${firstName} ${surname}`, 'ชื่อเต็ม')}
+              disabled={!firstName || !surname || surname === 'นามสกุลหมดแล้วค่ะ ลองรีเฟรชหน้าดูนะคะ'}
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-xl shadow-xl transform transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              คัดลอกชื่อเต็ม 📝
+            </button>
+          </div>
+
+          {/* ข้อความแจ้งเตือนการคัดลอก */}
+          {copyMessage && (
+            <p className="mt-6 text-xl text-green-700 font-semibold animate-fade-in bg-green-100 p-2 rounded-lg">
+              {copyMessage}
+            </p>
+          )}
+
+          <p className="mt-10 text-xs text-gray-400">
+            ปรับปรุงโค้ดโดย: Gemini
+          </p>
+        </div>
+      );
+    };
+
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+</script>
+</body>
+</html>
